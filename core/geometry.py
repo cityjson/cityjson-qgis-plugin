@@ -230,15 +230,11 @@ class GeometryReader:
                 if len(additional_semantics) > 0:
                     combined_semantics = []
                     for i, semantic in enumerate(new_semantics):
-                        combined_semantics.append(
-                            {
-                                **semantic,
-                                **{
-                                    key: str(additional_semantics[key][i])
-                                    for key in additional_semantics
-                                },
-                            }
-                        )
+                        combined = dict(semantic) if semantic is not None else {}
+                        for key, values in additional_semantics.items():
+                            if i < len(values):
+                                combined[key] = str(values[i])
+                        combined_semantics.append(combined)
 
                     semantics += combined_semantics
                 else:
