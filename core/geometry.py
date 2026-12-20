@@ -110,9 +110,19 @@ class TransformedVerticesCache:
     def get_vertex(self, index: int) -> QgsPoint:
         """Get the vertex at the specified index"""
         original_vertex = self._decorated.get_vertex(index)
-        x = original_vertex.x() + self._translation.x()
-        y = original_vertex.y() + self._translation.y()
-        z = original_vertex.z() + self._translation.z()
+        x = original_vertex.x()
+        y = original_vertex.y()
+        z = original_vertex.z()
+        m = self._transformation_matrix
+        tx = m[0] * x + m[1] * y + m[2] * z + m[3]
+        ty = m[4] * x + m[5] * y + m[6] * z + m[7]
+        tz = m[8] * x + m[9] * y + m[10] * z + m[11]
+        w = m[12] * x + m[13] * y + m[14] * z + m[15]
+        if w != 0 and w != 1:
+            tx, ty, tz = tx / w, ty / w, tz / w
+        x = tx + self._translation.x()
+        y = ty + self._translation.y()
+        z = tz + self._translation.z()
 
         return QgsPoint(x, y, z)
 
@@ -198,7 +208,9 @@ class GeometryReader:
                 temp_geom = self._geometry_templates["templates"][template_index]
                 translation = self._vertices_cache.get_vertex(geom["boundaries"][0])
                 temp_vertices_cache: Any = TransformedVerticesCache(
-                    self._templates_vertices_cache, translation
+                    self._templates_vertices_cache,
+                    translation,
+                    geom.get("transformationMatrix"),
                 )
             else:
                 temp_geom = geom
