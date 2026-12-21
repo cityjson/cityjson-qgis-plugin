@@ -103,7 +103,7 @@ def get_subset_cotype(
     cm: dict[str, Any], cotype: Union[str, list[str]], invert: bool = False
 ) -> dict[str, Any]:
     if isinstance(cotype, list):
-        cityobject_types = cotype
+        cityobject_types = list(cotype)
     else:
         cityobject_types = [cotype]
 
