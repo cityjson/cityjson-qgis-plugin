@@ -127,14 +127,14 @@ def get_subset_cotype(
     for cityobject_id in cm["CityObjects"]:
         if not invert:
             if cm["CityObjects"][cityobject_id]["type"] in cityobject_types:
-                subset_cm["CityObjects"][cityobject_id] = cm["CityObjects"][
-                    cityobject_id
-                ]
+                subset_cm["CityObjects"][cityobject_id] = copy.deepcopy(
+                    cm["CityObjects"][cityobject_id]
+                )
         else:
             if cm["CityObjects"][cityobject_id]["type"] not in cityobject_types:
-                subset_cm["CityObjects"][cityobject_id] = cm["CityObjects"][
-                    cityobject_id
-                ]
+                subset_cm["CityObjects"][cityobject_id] = copy.deepcopy(
+                    cm["CityObjects"][cityobject_id]
+                )
     # -- geometry
     subset.process_geometry(cm, subset_cm)
     # -- templates
@@ -184,7 +184,9 @@ def get_subset_bbox(
                 selected_ids.add(parent_id)
 
     for cityobject_id in selected_ids:
-        subset_cm["CityObjects"][cityobject_id] = cm["CityObjects"][cityobject_id]
+        subset_cm["CityObjects"][cityobject_id] = copy.deepcopy(
+            cm["CityObjects"][cityobject_id]
+        )
     # -- geometry
     subset.process_geometry(cm, subset_cm)
     # -- templates

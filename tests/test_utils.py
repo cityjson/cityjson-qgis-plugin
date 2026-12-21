@@ -264,3 +264,44 @@ def test_get_subset_bbox_edge_cases(monkeypatch):
     result = utils.get_subset_bbox(cm, bbox)
     # Point inside boundary should be included (4 >= 0, 4 >= 0, 4 < 5, 4 < 5)
     assert "boundary" in result["CityObjects"]
+
+
+def test_get_subset_does_not_mutate_source_cityobjects():
+    """Compacting vertices in the subset must not change the source model."""
+    import copy
+
+    cm = {
+        "type": "CityJSON",
+        "version": "2.0",
+        "CityObjects": {
+            "id1": {
+                "type": "Building",
+                "geometry": [
+                    {"boundaries": [[[0, 1, 2]]], "type": "Solid"},
+                ],
+            },
+            "id2": {
+                "type": "Bridge",
+                "geometry": [
+                    {"boundaries": [[[3, 4, 5]]], "type": "Solid"},
+                ],
+            },
+        },
+        "vertices": [
+            [0, 0, 0],
+            [1, 0, 0],
+            [0, 1, 0],
+            [10, 10, 0],
+            [11, 10, 0],
+            [10, 11, 0],
+        ],
+    }
+    original = copy.deepcopy(cm)
+
+    by_type = utils.get_subset_cotype(cm, "Bridge")
+    assert by_type["vertices"][0] == [10, 10, 0]
+    assert cm == original
+
+    by_bbox = utils.get_subset_bbox(cm, [0, 0, 2, 2])
+    assert by_bbox["vertices"] == [[0, 0, 0], [1, 0, 0], [0, 1, 0]]
+    assert cm == original
