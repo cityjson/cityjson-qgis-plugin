@@ -201,6 +201,36 @@ def test_process_geometry_no_geometry():
     assert len(cm2["vertices"]) == 0
 
 
+def test_process_geometry_skips_geometry_instance():
+    cm = {
+        "vertices": [[0, 0, 0], [1, 0, 0], [0, 1, 0]],
+        "geometry-templates": {
+            "vertices-templates": [[0, 0, 0], [1, 0, 0], [0, 1, 0]],
+            "templates": [{"type": "MultiSurface", "boundaries": [[[0, 1, 2]]]}],
+        },
+        "CityObjects": {
+            "instance": {
+                "geometry": [{"type": "GeometryInstance", "template": 0}]
+            }
+        },
+    }
+    cm2 = {
+        "CityObjects": {
+            "instance": {
+                "geometry": [{"type": "GeometryInstance", "template": 0}]
+            }
+        }
+    }
+
+    subset.process_geometry(cm, cm2)
+
+    assert cm2["vertices"] == []
+    assert cm2["CityObjects"]["instance"]["geometry"][0] == {
+        "type": "GeometryInstance",
+        "template": 0,
+    }
+
+
 # ============================================================================
 # PROCESS_TEMPLATES TESTS
 # ============================================================================

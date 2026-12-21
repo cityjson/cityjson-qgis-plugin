@@ -75,6 +75,9 @@ def process_geometry(j: dict[str, Any], j2: dict[str, Any]) -> None:
     new_vertices: list[Any] = []
     for co in j2["CityObjects"].values():
         for geom in co.get("geometry", []):
+            if geom.get("type") == "GeometryInstance":
+                # Instances reference geometry templates, not the vertex array.
+                continue
             update_array_indices(
                 geom["boundaries"], vertex_map, j["vertices"], new_vertices, -1
             )
