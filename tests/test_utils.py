@@ -264,3 +264,45 @@ def test_get_subset_bbox_edge_cases(monkeypatch):
     result = utils.get_subset_bbox(cm, bbox)
     # Point inside boundary should be included (4 >= 0, 4 >= 0, 4 < 5, 4 < 5)
     assert "boundary" in result["CityObjects"]
+
+
+def test_get_subset_bbox_invert_expands_only_inverted_selection():
+    """Relations of objects outside the bbox should be kept in an inverted subset."""
+    cm = {
+        "type": "CityJSON",
+        "version": "2.0",
+        "CityObjects": {
+            "parent": {
+                "type": "Building",
+                "children": ["inside_child", "outside_child"],
+                "geometry": [{"boundaries": [[[0, 1, 2]]], "type": "Solid"}],
+            },
+            "inside_child": {
+                "type": "BuildingPart",
+                "parents": ["parent"],
+                "geometry": [{"boundaries": [[[3, 4, 5]]], "type": "Solid"}],
+            },
+            "outside_child": {
+                "type": "BuildingPart",
+                "parents": ["parent"],
+                "geometry": [{"boundaries": [[[6, 7, 8]]], "type": "Solid"}],
+            },
+        },
+        "vertices": [
+            [0, 0, 0],
+            [1, 0, 0],
+            [0, 1, 0],
+            [1, 1, 0],
+            [2, 1, 0],
+            [1, 2, 0],
+            [100, 100, 0],
+            [101, 100, 0],
+            [100, 101, 0],
+        ],
+    }
+
+    result = utils.get_subset_bbox(cm, [0, 0, 10, 10], invert=True)
+
+    assert "outside_child" in result["CityObjects"]
+    assert "parent" in result["CityObjects"]
+    assert "inside_child" not in result["CityObjects"]

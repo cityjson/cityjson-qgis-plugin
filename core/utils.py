@@ -170,10 +170,10 @@ def get_subset_bbox(
             and (centroid[1] < bbox[3])
         ):
             selected_ids.add(cityobject_id)
-    selected_ids_copy = copy.deepcopy(selected_ids)
     if invert:
         all_ids = set(cm["CityObjects"].keys())
         selected_ids = all_ids ^ selected_ids
+    selected_ids_copy = copy.deepcopy(selected_ids)
     # -- also add the parent-children
     for cityobject_id in selected_ids_copy:
         if "children" in cm["CityObjects"][cityobject_id]:
