@@ -264,3 +264,22 @@ def test_get_subset_bbox_edge_cases(monkeypatch):
     result = utils.get_subset_bbox(cm, bbox)
     # Point inside boundary should be included (4 >= 0, 4 >= 0, 4 < 5, 4 < 5)
     assert "boundary" in result["CityObjects"]
+
+
+def test_get_subset_cotype_does_not_mutate_cotype_list():
+    cotypes = ["Building"]
+    cm = {
+        "type": "CityJSON",
+        "version": "2.0",
+        "CityObjects": {
+            "building": {"type": "Building"},
+            "part": {"type": "BuildingPart", "parents": ["building"]},
+            "road": {"type": "Road"},
+        },
+        "vertices": [],
+    }
+
+    result = utils.get_subset_cotype(cm, cotypes)
+
+    assert cotypes == ["Building"]
+    assert set(result["CityObjects"]) == {"building", "part"}
